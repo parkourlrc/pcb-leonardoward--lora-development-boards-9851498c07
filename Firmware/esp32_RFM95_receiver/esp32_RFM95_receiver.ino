@@ -24,11 +24,12 @@ void setup() {
   //setup LoRa transceiver module
   LoRa.setPins(ss, rst, dio0);
   
-  //replace the LoRa.begin(---E-) argument with your location's frequency 
+  //replace the LoRa.begin(---E-) argument with your location's frequency
   //433E6 for Asia
   //866E6 for Europe
   //915E6 for North America
-  while (!LoRa.begin(866E6)) {
+  //This board carries the RFM95W-915S2 (915 MHz) module
+  while (!LoRa.begin(915E6)) {
     Serial.println(".");
     delay(500);
   }

@@ -8,13 +8,25 @@ This repository contains the design of a development board for the RFM95W-915S2.
 
 The [RFM95W-915S2 Development board](https://hackaday.io/project/173457/log/196116-lora-rfm95w-915s2-development-board) is a PCB that contains a RFM95W LoRa transceiver, a [U.FL connector](https://www.digikey.com/en/products/detail/hirose-electric-co-ltd/U-FL-R-SMT-1-10/2391570) for the external antenna, a decoupling capacitor and a group of headers connected to the different pins of the transceiver. The transceiver can be used as a sender or a receiver.
 
+## Context
+
+This is one of the breakout boards made for the
+**[EJA "Intelligent Popup Buoy"](https://hackaday.io/project/173457-2021-hdp-dream-team-eja)**
+project (2021 Hackaday Dream Team). LoRa is how the buoy reports its position to a
+surface gateway, so the RFM95W was proved out on this board before being placed on the
+[EJA&nbsp;M](https://github.com/leonardoward/eja-m-pcb-design) board and the
+[Onboard Gateway](https://github.com/leonardoward/eja-onboard-gateway-electronics). The
+board is intentionally minimal: transceiver, U.FL antenna connector, one decoupling
+capacitor, and every useful pin on 2.54&nbsp;mm headers.
+
 ## Table of Contents
 
 1. [Schematic](#schematic)
 2. [Bill of Materials](#bill-of-materials)
 3. [3D Model](#3d-model)
 4. [Firmware and Testing](#firmware-and-testing)
-5. [Authors](#authors)
+5. [Repository Layout](#repository-layout)
+6. [Authors](#authors)
 
 ## Schematic ##
 
@@ -87,6 +99,16 @@ This repository contains a folder named /Firmware/ that contains the project for
 
 Both of the RFM95W Boards were used as a sender and receiver, the result was successful in both cases. During the test, one of the transceivers sends the package "hello counter", where the counter is a number that goes from 0 to 32767. The other transceiver receives the package and prints the message through serial.
 
+**Before you flash:**
+
+* The sketches call `LoRa.begin(915E6)` to match the **RFM95W&#8209;915S2 (915&nbsp;MHz)**
+  module fitted to this board. If you pair it with a module for another band, change
+  that argument (`433E6` Asia, `866E6` Europe).
+* The sender and receiver must use the **same sync word** (`LoRa.setSyncWord(0xF3)`) or
+  they will ignore each other.
+* Pin map used by both sketches: `NSS/CS` &rarr; GPIO5, `RST` &rarr; GPIO14,
+  `DIO0` &rarr; GPIO2, and hardware SPI (`SCK` GPIO18, `MOSI` GPIO23, `MISO` GPIO19).
+
 ### Requisites ###
 
 1. [ESP32 Add-on in Arduino IDE](https://randomnerdtutorials.com/installing-the-esp32-board-in-arduino-ide-windows-instructions/)
@@ -99,6 +121,26 @@ Results visualized in the serial monitor from the receiver circuit:
 </p>
 
 For more information about the firmware visit the [original tutorial for the RFM95W](https://randomnerdtutorials.com/esp32-lora-rfm95-transceiver-arduino-ide/).
+
+**[Back to top](#table-of-contents)**
+
+## Repository Layout ##
+
+```
+README.md
+LICENSE                              Apache 2.0
+Schematic v1.0.pdf                   exported schematic
+Images/                              schematic, 3D renders, board/antenna photos, test result
+Firmware/
+  esp32_RFM95_sender/                Arduino sketch, sender
+  esp32_RFM95_receiver/              Arduino sketch, receiver
+lora-testing-board/                  KiCad project
+  lora-testing-board.pro/.sch/.kicad_pcb
+  lora-testing-board.csv             BOM
+  Symbols/ Footprints/ 3D/           project-local libraries
+  Gerber/                            fabrication output
+  Exports/                           STEP model
+```
 
 **[Back to top](#table-of-contents)**
 
